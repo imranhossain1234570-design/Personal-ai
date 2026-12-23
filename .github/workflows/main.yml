@@ -1,0 +1,235 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10111b">
+<title>Personal AI</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #10111b;
+  color: #fff;
+  font-family: Arial, sans-serif;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  padding: 18px;
+  background: #191b29;
+  border-bottom: 1px solid #303246;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  width: 42px;
+  height: 42px;
+  background: linear-gradient(135deg,#805cff,#25c9ff);
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+}
+
+header h2 {
+  font-size: 18px;
+}
+
+.status {
+  color: #52d69b;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+#chat {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.message {
+  max-width: 85%;
+  padding: 13px 15px;
+  border-radius: 16px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.bot {
+  background: #24273a;
+  align-self: flex-start;
+}
+
+.user {
+  background: #6650d9;
+  align-self: flex-end;
+}
+
+.welcome {
+  text-align: center;
+  margin: auto;
+  color: #c9c9d8;
+  line-height: 2;
+}
+
+.welcome h1 {
+  color: #fff;
+  font-size: 27px;
+}
+
+footer {
+  padding: 13px;
+  background: #191b29;
+  border-top: 1px solid #303246;
+}
+
+.input-area {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid #393b52;
+  border-radius: 14px;
+  outline: none;
+  background: #25273a;
+  color: white;
+  font-size: 15px;
+}
+
+button {
+  border: none;
+  border-radius: 12px;
+  padding: 13px;
+  color: white;
+  background: #7158e8;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:active {
+  opacity: .7;
+}
+
+#send {
+  min-width: 48px;
+}
+
+#voice {
+  background: #30334a;
+}
+
+.note {
+  text-align: center;
+  font-size: 11px;
+  color: #9295a8;
+  padding-top: 9px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">✦</div>
+  <div>
+    <h2 id="appName">Personal AI</h2>
+    <div class="status">● AI Assistant Interface</div>
+  </div>
+</header>
+
+<main id="chat">
+  <div class="welcome" id="welcome">
+    <h1>স্বাগতম!</h1>
+    <p>আমি তোমার নিজস্ব AI Assistant।</p>
+    <p>আমার সঙ্গে কথা শুরু করো।</p>
+  </div>
+</main>
+
+<footer>
+  <div class="input-area">
+    <button id="voice" onclick="startVoice()">🎤</button>
+    <input
+      id="message"
+      type="text"
+      placeholder="এখানে মেসেজ লেখো..."
+      autocomplete="off"
+    >
+    <button id="send" onclick="sendMessage()">➤</button>
+  </div>
+  <div class="note">Personal AI • Your own assistant</div>
+</footer>
+
+<script>
+const chat = document.getElementById("chat");
+const input = document.getElementById("message");
+
+function addMessage(text, type) {
+  document.getElementById("welcome")?.remove();
+
+  const div = document.createElement("div");
+  div.className = "message " + type;
+  div.textContent = text;
+
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+
+  return div;
+}
+
+async function sendMessage() {
+  const text = input.value.trim();
+
+  if (!text) return;
+
+  addMessage(text, "user");
+  input.value = "";
+
+  const reply = addMessage("AI Backend সংযুক্ত করা বাকি।", "bot");
+}
+
+input.addEventListener("keydown", function(e) {
+  if (e.key === "Enter") sendMessage();
+});
+
+function startVoice() {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("এই ব্রাউজারে Voice Input সমর্থিত নয়।");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "bn-BD";
+  recognition.onresult = function(event) {
+    input.value = event.results[0][0].transcript;
+  };
+
+  recognition.start();
+}
+</script>
+
+</body>
+</html>
